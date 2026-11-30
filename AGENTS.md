@@ -62,8 +62,8 @@ Notes for AI agents working in this repository.
   `SCREENSHOT_DIR=/tmp/shots dotnet test --project tests/MediaRenamer.Tests -- --explicit only --filter-class *IconGenerator`
   and check `/tmp/shots/icon-preview.png`.
 - **Executable for manual tests:** after every code change, publish a Windows executable into `out/win-x64/`
-  (ignored by git; the workspace is shared with the host, the maintainer tests
-  `C:\workspace\fobi\MediaRenamer\out\win-x64\MediaRenamer.exe`):
+  (ignored by git; the workspace is shared with the host, the maintainer tests `out\win-x64\MediaRenamer.exe` in
+  the repository folder on the host):
   `dotnet publish src/MediaRenamer -c Release -r win-x64 --self-contained -p:PublishSingleFile=true --output out/win-x64`.
   Check the timestamp afterwards, otherwise an outdated executable is tested, and mention the path in the answer.
 - **Checking the UI without a display:** `ScreenshotTests` renders the windows headless (Avalonia.Headless with Skia)
@@ -92,7 +92,7 @@ Notes for AI agents working in this repository.
   `release-assets.githubusercontent.com` (update tests, CI status); `productionresultssa*.blob.core.windows.net`
   (CI job logs). There is no display, so the UI can only be checked with screenshots (see above).
 - **Images for the maintainer:** copy screenshots and previews into `out/` (ignored by git); the maintainer opens them
-  on the host as `C:\workspace\fobi\MediaRenamer\out\` and also puts own screenshots there.
+  on the host in the `out\` folder of the repository and also puts own screenshots there.
 - All text files use LF line endings.
 - TMDB API key: locally in `.env` (ignored by git, template `.env.example`), in CI the repository secret
   `TMDB_API_KEY`. `src/MediaRenamer/EmbeddedTmdbApiKey.targets` embeds it at build time into the generated class
