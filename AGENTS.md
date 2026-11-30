@@ -127,6 +127,11 @@ Notes for AI agents working in this repository.
   Dependabot only rebases its PRs on conflicts, and for grouped multi-ecosystem PRs it did not react to
   `@dependabot rebase`. In that case the maintainer merges the PR on GitHub with **"Squash and merge"**: GitHub signs that commit,
   whereas commits created by "Rebase and merge" (and "Update with rebase") are unsigned.
+- **Fetching in the sandbox:** `origin` may be an SSH URL taken over from the host, but SSH does not work in the
+  sandbox. The sandbox kit `git-https-rewrite` rewrites GitHub SSH URLs to HTTPS (`url.<base>.insteadOf` in
+  `/etc/gitconfig`), so `git fetch` and `origin/...` refs work as usual; never change the remote URL.
+  `git remote -v` shows the rewritten HTTPS URL; the configured one is `git config --get remote.origin.url`. If
+  `git fetch` fails with `Host key verification failed`, the kit is missing: tell the maintainer.
 - **Lost objects in the sandbox:** occasionally `git commit` fails with `invalid object ... Error building trees`: an
   object written by `git add` did not arrive on the mounted workspace, and `git add` does not write it again. Fix:
   `git hash-object -w <file>` for the named file, then commit again; `git fsck --no-dangling` should report nothing.
