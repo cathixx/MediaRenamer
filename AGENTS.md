@@ -72,19 +72,23 @@ Notes for AI agents working in this repository.
   visible change of the UI.
 - The application is started with folder paths as command line arguments (e.g. via the Windows "Send to" menu) and
   the options `--lang=`, `--theme=` (requirements E-11), see `Program.cs`.
-- **Sandbox setup** (a new sandbox has no .NET): install the SDK version from `global.json` and the .NET 10 runtime,
-  which the tests need (the SDK 11 only contains the .NET 11 runtime), into `~/.dotnet`, then put it on the `PATH`
-  in every command:
+- **Sandbox setup:** the maintainer creates sandboxes with the sandbox kits `dotnet` and `fonts` (maintained outside
+  this repository). `dotnet` preinstalls the .NET 11 SDK and the .NET 10 runtime, which the tests need (the SDK 11
+  only contains the .NET 11 runtime), and puts `dotnet` on the `PATH` (`SBX_KIT_DOTNET=1`); `fonts` provides the
+  native libraries for the Skia-based screenshot tests. Check with `dotnet --list-sdks` and `dotnet --list-runtimes`;
+  nothing has to be installed then. Only if `dotnet` is missing, or the installed SDK does not satisfy `global.json`,
+  install it into `~/.dotnet` and put it first on the `PATH` in every command:
 
   ```bash
   curl -sSL -o /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh
   bash /tmp/dotnet-install.sh --jsonfile global.json --install-dir ~/.dotnet
   bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir ~/.dotnet
-  export PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1
+  export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1
   ```
 
-  Network access needed (ask the maintainer to allow it): `dot.net`, `builds.dotnet.microsoft.com`, `api.nuget.org`
-  (build); `api.themoviedb.org`, `image.tmdb.org` (TMDB tests); `api.github.com`, `github.com`,
+  Network access needed (ask the maintainer to allow it; the `dotnet` kit already opens the first three):
+  `api.nuget.org` (build), `dot.net`, `builds.dotnet.microsoft.com` (installing .NET manually);
+  `api.themoviedb.org`, `image.tmdb.org` (TMDB tests); `api.github.com`, `github.com`,
   `release-assets.githubusercontent.com` (update tests, CI status); `productionresultssa*.blob.core.windows.net`
   (CI job logs). There is no display, so the UI can only be checked with screenshots (see above).
 - **Images for the maintainer:** copy screenshots and previews into `out/` (ignored by git); the maintainer opens them
@@ -126,18 +130,11 @@ Notes for AI agents working in this repository.
 - **Lost objects in the sandbox:** occasionally `git commit` fails with `invalid object ... Error building trees`: an
   object written by `git add` did not arrive on the mounted workspace, and `git add` does not write it again. Fix:
   `git hash-object -w <file>` for the named file, then commit again; `git fsck --no-dangling` should report nothing.
-- **Author:** the sandbox has no git identity. Commit as the maintainer, without changing the git config:
-  `git -c user.name=cathixx -c user.email=61941427+cathixx@users.noreply.github.com commit ...`
-- **Signatures:** All commits must be signed (`commit.gpgsign=true`).
-- **Setting up the GPG key in the sandbox:** In the sandbox container `commit.gpgsign=true` is set with
-  `user.signingkey=D6FC8D086220A70A`, but the key is missing from the (freshly created) keyring. The private key is
-  located read-only at `/c/workspace/fobi/gpg-key/cathixx_sec.gpg` (host folder mount). Import it once per sandbox,
-  before the first commit:
-
-  ```bash
-  gpg --list-secret-keys D6FC8D086220A70A || gpg --batch --import /c/workspace/fobi/gpg-key/cathixx_sec.gpg
-  ```
-
-  The key has no passphrase, so no pinentry is needed. The `[ unknown]` trust warning is irrelevant for signing.
-  Never write into that folder, never copy the key or put it into the repository. Afterwards verify with
-  `git log --show-signature -1`.
+- **Author and signatures:** All commits must be signed. The maintainer creates sandboxes with the sandbox kit
+  `git-gpg-sign`: it takes `user.name`/`user.email` from the host git config and imports the GPG key from the
+  mounted Gpg4win homedir, so a plain `git commit` is attributed to the maintainer and signed. Never pass
+  `-c user.name=`/`-c user.email=` or `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, and never type an e-mail address into a
+  command: e-mail addresses can appear redacted to agents (e.g. as `[EMAIL_REDACTED]`), and copying such a
+  placeholder produces a wrong author and a failed signature. Verify with `git log --show-signature -1`
+  ("Good signature"). If `git config user.email` is empty or `gpg --list-secret-keys` shows no key, the kit is
+  missing: stop and ask the maintainer instead of working around it; never copy private keys into the workspace.
